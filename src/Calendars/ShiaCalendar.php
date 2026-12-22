@@ -105,6 +105,10 @@ class ShiaCalendar extends Calendar
         }
 
         if (!isset($shiaDaysInMonthInYears[$year])) {
+            if ($month == 12 && $this->isLeap($year)) {
+                return 30;
+            }
+
             return $islamicDaysInMonth[$month - 1];
         }
 
@@ -139,13 +143,21 @@ class ShiaCalendar extends Calendar
         $minYear = min($availYears);
         $maxYear = max($availYears);
 
-        if ($year > $maxYear) {
-            $julianDay = $julianDays[$maxYear] + (($year - $maxYear) * Constants::DAYS_OF_SHIA_YEAR);
-        } else { // $year < $minYear
-            $julianDay = $julianDays[$minYear] - (($minYear - $year) * Constants::DAYS_OF_SHIA_YEAR);
-        }
+        $nearestYear = $year > $maxYear ? $maxYear : $minYear;
 
-        return $julianDay;
+        return $julianDays[$nearestYear] + $this->arithmeticDaysBeforeYear($year) - $this->arithmeticDaysBeforeYear($nearestYear);
+    }
+
+    /**
+     * Number of days before the given year in the arithmetic calendar, which has 11 leap years in every 30 years.
+     *
+     * @param int $year
+     *
+     * @return int
+     */
+    private function arithmeticDaysBeforeYear($year)
+    {
+        return (($year - 1) * Constants::DAYS_OF_SHIA_YEAR) + (int) floor(((11 * $year) + 3) / 30);
     }
 
     public function isLeap($year)
