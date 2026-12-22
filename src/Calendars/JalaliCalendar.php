@@ -21,24 +21,19 @@ class JalaliCalendar extends Calendar
         $minute = floor($this->mod($base, Constants::HOUR_IN_SECONDS) / Constants::MINUTES_PER_HOUR);
         $hour = floor($this->mod($base, Constants::DAY_IN_SECONDS) / Constants::HOUR_IN_SECONDS);
         $days = floor($base / Constants::DAY_IN_SECONDS);
-        $fyear = floor($days / Constants::DAYS_OF_TROPICAL_JALALI_YEAR); 
-        $year = floor($days / Constants::DAYS_OF_JALALI_YEAR); 
-        $dayOfYear = $days - floor($fyear * Constants::DAYS_OF_TROPICAL_JALALI_YEAR);
+        $year = (int) floor($days / Constants::DAYS_OF_TROPICAL_JALALI_YEAR) + 1;
 
-        if($this->isLeap($fyear)) {
-            $dayOfYear--;
+        while ($days < $this->daysBeforeYear($year)) {
+            $year--;
         }
 
-        if($dayOfYear >= Constants::DAYS_OF_JALALI_YEAR && !$this->isLeap($year)) {
-            $dayOfYear = 0;
+        while ($days >= $this->daysBeforeYear($year + 1)) {
             $year++;
         }
 
-        if($year === $fyear) {
-            $year++;
-        }
+        $dayOfYear = $days - $this->daysBeforeYear($year);
 
-        $month = floor($dayOfYear <= 186 ? ($dayOfYear / 31) : (($dayOfYear - 6) / 30)) + 1;
+        $month = floor($dayOfYear < 186 ? ($dayOfYear / 31) : (($dayOfYear - 6) / 30)) + 1;
         $day = $dayOfYear - ($month <= 7 ? ($month - 1) * 31 : (($month - 1) * 30) + 6) + 1;
 
         $datetime = new DateTime($year, $month, $day, $hour, $minute, $second);
@@ -51,13 +46,9 @@ class JalaliCalendar extends Calendar
         $timestamp = 0;
         $days = 0;
 
-        $days += floor(($year - 1) * Constants::DAYS_OF_TROPICAL_JALALI_YEAR);
+        $days += $this->daysBeforeYear($year);
         $days += $month <= 7 ? (($month - 1) * 31) : ((($month - 1) * 30) + 6);
         $days += $day - 1;
-
-        if($this->isLeap($year - 1)) {
-            $days++;
-        }
 
         $timestamp += $days * Constants::DAY_IN_SECONDS;
         $timestamp += ($hour * Constants::HOUR_IN_SECONDS) + ($minute * Constants::SECONDS_PER_MINUTE) + $second;
@@ -85,11 +76,34 @@ class JalaliCalendar extends Calendar
 
     public function isLeap($year)
     {
-        $validRemainValueAfter1343 = [1,5,9,13,17,22,26,30];
-        $validRemainValueBefore1343 = [1,5,9,13,17,21,26,30];
+        return in_array($year % 33, $this->leapRemains($year));
+    }
 
-        $remain = $year % 33;
+    /**
+     * Number of days between the epoch and the first day of the given year.
+     *
+     * @param int $year
+     *
+     * @return int
+     */
+    private function daysBeforeYear($year)
+    {
+        $years = $year - 1;
+        $cycle = (int) floor($years / 33);
+        $remain = $years - ($cycle * 33);
+        $leapYears = ($cycle * 8) - 1;
 
-	    return $year < 1343 ? in_array($remain, $validRemainValueBefore1343) : in_array($remain, $validRemainValueAfter1343);
+        foreach ($this->leapRemains($year) as $leapRemain) {
+            if ($leapRemain <= $remain) {
+                $leapYears++;
+            }
+        }
+
+        return ($years * Constants::DAYS_OF_JALALI_YEAR) + $leapYears;
+    }
+
+    private function leapRemains($year)
+    {
+        return $year < 1200 ? [1,5,9,13,17,21,26,30] : [1,5,9,13,17,22,26,30];
     }
 }
