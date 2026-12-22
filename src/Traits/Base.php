@@ -51,12 +51,8 @@ trait Base
     public function setJulianDayNumber($julianDay)
     {
         $datetime = $this->currentCalendar->julianDayToDate($julianDay);
-        $this->setYear($datetime->year);
-        $this->setMonth($datetime->month);
-        $this->setDay($datetime->day);
-        $this->setHour($datetime->hour);
-        $this->setMinute($datetime->minute);
-        $this->setSecond($datetime->second);
+        $this->setDateTime($datetime->year, $datetime->month, $datetime->day, $datetime->hour, $datetime->minute, $datetime->second);
+
         return $this;
     }
 
