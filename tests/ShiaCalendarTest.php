@@ -1,0 +1,50 @@
+<?php
+
+use Pasoonate\Calendars\ShiaCalendar;
+use Pasoonate\Pasoonate;
+use PHPUnit\Framework\TestCase;
+
+class ShiaCalendarTest extends TestCase
+{
+    /**
+     * @dataProvider officialDateProvider
+     */
+    public function testOfficialDates($jalali, $shia)
+    {
+        $this->assertEquals($shia, Pasoonate::make(0, 0)->jalali()->parse('yyyy/MM/dd', $jalali)->shia()->format('yyyy/MM/dd'));
+        $this->assertEquals($jalali, Pasoonate::make(0, 0)->shia()->parse('yyyy/MM/dd', $shia)->jalali()->format('yyyy/MM/dd'));
+    }
+
+    public function officialDateProvider()
+    {
+        return [
+            ['1398/01/20', '1440/08/03'],
+            ['1398/02/17', '1440/09/01'],
+            ['1398/03/15', '1440/10/01'],
+            ['1401/01/14', '1443/09/01'],
+            ['1401/02/13', '1443/10/01'],
+            ['1401/04/19', '1443/12/10'],
+        ];
+    }
+
+    public function testEveryOfficialDayFollowsThePreviousOne()
+    {
+        $calendar = new ShiaCalendar();
+        $julianDay = $calendar->dateToJulianDay(1435, 1, 1, 12, 0, 0);
+
+        for ($year = 1435; $year <= 1448; $year++) {
+            for ($month = 1; $month <= 12; $month++) {
+                $daysInMonth = $calendar->daysInMonth($year, $month);
+
+                for ($day = 1; $day <= $daysInMonth; $day++, $julianDay++) {
+                    $date = $calendar->julianDayToDate($julianDay);
+
+                    $this->assertEquals([$year, $month, $day], [$date->year, $date->month, $date->day]);
+                    $this->assertEquals($julianDay, $calendar->dateToJulianDay($year, $month, $day, 12, 0, 0));
+                }
+            }
+        }
+
+        $this->assertEquals($julianDay, $calendar->dateToJulianDay(1449, 1, 1, 12, 0, 0));
+    }
+}

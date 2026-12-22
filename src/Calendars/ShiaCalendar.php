@@ -20,6 +20,15 @@ class ShiaCalendar extends Calendar
         $julianDay = $this->julianDayWithoutTime($julianDay);
 
         $year = floor(((($julianDay - Constants::SHIA_EPOCH) * 30) + 10646) / 10631);
+
+        while ($julianDay < $this->julianDayFirstOfYear($year)) {
+            $year--;
+        }
+
+        while ($julianDay >= $this->julianDayFirstOfYear($year + 1)) {
+            $year++;
+        }
+
         $month = min(12, ceil(($julianDay - (29 + $this->julianDayWithoutTime($this->dateToJulianDay($year, 1, 1, $time->hour, $time->minute, $time->second)))) / 29.5) + 1);
         $dayOfYear = $julianDay - $this->julianDayWithoutTime($this->dateToJulianDay($year - 1, 12, $this->daysInMonth($year - 1, 12), $time->hour, $time->minute, $time->second));
         $days = 0;
@@ -80,7 +89,7 @@ class ShiaCalendar extends Calendar
             1437 => [29, 30, 30, 29, 30, 29, 29, 30, 29, 29, 30, 30],
             1438 => [29, 30, 30, 30, 29, 30, 29, 29, 30, 29, 29, 30],
             1439 => [29, 30, 30, 30, 30, 29, 30, 29, 29, 30, 29, 29],
-            1440 => [30, 29, 30, 30, 30, 29, 29, 30, 29, 30, 29, 29],
+            1440 => [30, 29, 30, 30, 30, 29, 30, 30, 29, 29, 30, 29],
             1441 => [29, 30, 29, 30, 30, 29, 30, 30, 29, 30, 29, 30],
             1442 => [29, 29, 30, 29, 30, 29, 30, 30, 29, 30, 30, 29],
             1443 => [29, 30, 30, 29, 29, 30, 29, 30, 30, 29, 30, 29],
@@ -88,7 +97,7 @@ class ShiaCalendar extends Calendar
             1445 => [30, 30, 30, 29, 30, 29, 29, 30, 29, 30, 29, 29],
             1446 => [30, 30, 30, 29, 30, 30, 29, 30, 29, 29, 29, 30],
             1447 => [29, 30, 30, 29, 30, 30, 30, 29, 30, 29, 29, 29],
-            1448 => [30, 29, 30, 29, 30, 30, 30, 29, 30, 30, 29, 30]
+            1448 => [30, 29, 30, 29, 30, 30, 30, 29, 30, 30, 29, 29]
         ];
 
         if ($month < 1 || $month > 12) {
@@ -118,6 +127,8 @@ class ShiaCalendar extends Calendar
             1445 => 2460144.5,
             1446 => 2460498.5,
             1447 => 2460853.5,
+            1448 => 2461207.5,
+            1449 => 2461562.5,
         ];
 
         if (isset($julianDays[$year])) {
