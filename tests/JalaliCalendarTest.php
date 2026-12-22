@@ -46,6 +46,13 @@ class JalaliCalendarTest extends TestCase
     public function yearBoundaryProvider()
     {
         return [
+            ['1210/01/01', '1831/03/21'],
+            ['1309/12/30', '1931/03/21'],
+            ['1310/01/01', '1931/03/22'],
+            ['1342/01/01', '1963/03/21'],
+            ['1342/03/15', '1963/06/05'],
+            ['1342/12/30', '1964/03/20'],
+            ['1343/01/01', '1964/03/21'],
             ['1375/12/30', '1997/03/20'],
             ['1376/01/01', '1997/03/21'],
             ['1376/12/29', '1998/03/20'],
@@ -66,9 +73,9 @@ class JalaliCalendarTest extends TestCase
     public function testEveryDayFollowsThePreviousOne()
     {
         $calendar = new JalaliCalendar();
-        $julianDay = $calendar->dateToJulianDay(1200, 1, 1, 12, 0, 0);
+        $julianDay = $calendar->dateToJulianDay(1100, 1, 1, 12, 0, 0);
 
-        for ($year = 1200; $year < 1600; $year++) {
+        for ($year = 1100; $year < 1600; $year++) {
             for ($month = 1; $month <= 12; $month++) {
                 $daysInMonth = $calendar->daysInMonth($year, $month);
 
@@ -94,5 +101,31 @@ class JalaliCalendarTest extends TestCase
         $julianDay = Pasoonate::make(0, 0)->gregorian()->setDateTime(2026, 2, 10, 12, 0, 0)->getJulianDayNumber();
         $date = Pasoonate::make(0, 0)->gregorian()->setDateTime(2026, 1, 31, 0, 0, 0)->setJulianDayNumber($julianDay);
         $this->assertEquals('2026/02/10', $date->format('yyyy/MM/dd'));
+    }
+
+    /**
+     * @dataProvider monthEndArithmeticProvider
+     */
+    public function testArithmeticKeepsTheDayInsideTheMonth($from, $method, $count, $expected)
+    {
+        $date = Pasoonate::make(0, 0)->jalali()->parse('yyyy/MM/dd', $from)->{$method}($count);
+
+        $this->assertEquals($expected, $date->format('yyyy/MM/dd'));
+    }
+
+    public function monthEndArithmeticProvider()
+    {
+        return [
+            ['1405/01/31', 'subMonth', 1, '1404/12/29'],
+            ['1404/01/31', 'subMonth', 1, '1403/12/30'],
+            ['1405/06/31', 'subMonth', 6, '1404/12/29'],
+            ['1406/02/31', 'subMonth', 14, '1404/12/29'],
+            ['1405/07/30', 'subMonth', 1, '1405/06/30'],
+            ['1405/05/15', 'subMonth', 12, '1404/05/15'],
+            ['1403/12/30', 'subYear', 1, '1402/12/29'],
+            ['1403/12/30', 'subYear', 4, '1399/12/30'],
+            ['1403/12/30', 'addYear', 1, '1404/12/29'],
+            ['1405/05/15', 'addYear', 1, '1406/05/15'],
+        ];
     }
 }

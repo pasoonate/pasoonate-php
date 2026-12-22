@@ -9,7 +9,12 @@ trait AdditionAndSubstraction
     public function addYear($count)
     {
         $date = $this->currentCalendar->timestampToDate($this->timestamp + $this->timezoneOffset);
-        $timestamp = $this->currentCalendar->dateToTimestamp($date->year + $count, $date->month, $date->day, $date->hour, $date->minute, $date->second);
+        $year = $date->year + $count;
+
+        $daysInMonth = $this->currentCalendar->daysInMonth($year, $date->month);
+        $day = $date->day <= $daysInMonth ? $date->day : $daysInMonth;
+
+        $timestamp = $this->currentCalendar->dateToTimestamp($year, $date->month, $day, $date->hour, $date->minute, $date->second);
         $this->timestamp = $timestamp - $this->timezoneOffset;
 
         return $this;
@@ -62,7 +67,12 @@ trait AdditionAndSubstraction
     public function subYear($count)
     {
         $date = $this->currentCalendar->timestampToDate($this->timestamp + $this->timezoneOffset);
-        $timestamp = $this->currentCalendar->dateToTimestamp($date->year - $count, $date->month, $date->day, $date->hour, $date->minute, $date->second);
+        $year = $date->year - $count;
+
+        $daysInMonth = $this->currentCalendar->daysInMonth($year, $date->month);
+        $day = $date->day <= $daysInMonth ? $date->day : $daysInMonth;
+
+        $timestamp = $this->currentCalendar->dateToTimestamp($year, $date->month, $day, $date->hour, $date->minute, $date->second);
         $this->timestamp = $timestamp - $this->timezoneOffset;
 
         return $this;
@@ -81,7 +91,10 @@ trait AdditionAndSubstraction
             $month = 12 - ($totalMonth % 12);
         }
 
-        $timestamp = $this->currentCalendar->dateToTimestamp($year, $month, $date->day, $date->hour, $date->minute, $date->second);
+        $daysInMonth = $this->currentCalendar->daysInMonth($year, $month);
+        $day = $date->day <= $daysInMonth ? $date->day : $daysInMonth;
+
+        $timestamp = $this->currentCalendar->dateToTimestamp($year, $month, $day, $date->hour, $date->minute, $date->second);
         $this->timestamp = $timestamp - $this->timezoneOffset;
 
         return $this;
