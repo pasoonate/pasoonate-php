@@ -19,9 +19,18 @@ class ShiaCalendar extends Calendar
 
         $julianDay = $this->julianDayWithoutTime($julianDay);
 
-        $year = floor(((($julianDay - Constants::SHIA_EPOCH) * 30) + 10646) / 10631);
-        $month = min(12, ceil(($julianDay - (29 + $this->julianDayWithoutTime($this->dateToJulianDay($year, 1, 1, $time->hour, $time->minute, $time->second)))) / 29.5) + 1);
-        $dayOfYear = $julianDay - $this->julianDayWithoutTime($this->dateToJulianDay($year - 1, 12, $this->daysInMonth($year - 1, 12), $time->hour, $time->minute, $time->second));
+        $year = (int) floor(((($julianDay - Constants::SHIA_EPOCH) * 30) + 10646) / 10631);
+
+        while ($julianDay < $this->julianDayFirstOfYear($year)) {
+            $year--;
+        }
+
+        while ($julianDay >= $this->julianDayFirstOfYear($year + 1)) {
+            $year++;
+        }
+
+        $month = 12;
+        $dayOfYear = $julianDay - $this->julianDayFirstOfYear($year) + 1;
         $days = 0;
 
         for ($i = 1; $i <= 12; $i++) {
@@ -129,7 +138,13 @@ class ShiaCalendar extends Calendar
         $maxYear = max($availYears);
 
         if ($year > $maxYear) {
-            $julianDay = $julianDays[$maxYear] + (($year - $maxYear) * Constants::DAYS_OF_SHIA_YEAR);
+            $julianDay = $julianDays[$maxYear];
+
+            for ($y = $maxYear; $y < $year; $y++) {
+                for ($m = 1; $m <= 12; $m++) {
+                    $julianDay += $this->daysInMonth($y, $m);
+                }
+            }
         } else { // $year < $minYear
             $julianDay = $julianDays[$minYear] - (($minYear - $year) * Constants::DAYS_OF_SHIA_YEAR);
         }
